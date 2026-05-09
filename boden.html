@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Boden: a satirical future-alien collectible universe. Trait codex sorted by rarity." />
+  <title>Boden | Future Heritage Codex</title>
+  <style>
+    :root {
+      --ink: #edf2ff;
+      --paper: #06070d;
+      --cream: #090b14;
+      --slate: #b6c3e2;
+      --muted: #8695b8;
+      --accent: #7c3aed;
+      --accent-deep: #a78bfa;
+      --accent-glow: rgba(124, 58, 237, 0.45);
+      --violet: #a855f7;
+      --teal: #22d3ee;
+      --gold: #facc15;
+      --rose: #fb7185;
+      --hairline: rgba(171, 187, 232, 0.2);
+      --card: rgba(12, 15, 28, 0.72);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-weight: 400;
+      color: var(--ink);
+      background: radial-gradient(1200px 700px at 50% -10%, #17182b 0%, #0a0c16 55%, #06070d 100%);
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    body.beam-active::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(circle at 50% 30%, rgba(34, 211, 238, 0.2), transparent 40%),
+        radial-gradient(circle at 50% 70%, rgba(167, 139, 250, 0.16), transparent 42%);
+      animation: beamPulse 1.2s ease-out forwards;
+    }
+    .top-ticker {
+      position: relative;
+      z-index: 3;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.4);
+      background: linear-gradient(90deg, rgba(22, 16, 40, 0.95), rgba(24, 32, 58, 0.92), rgba(9, 33, 43, 0.94));
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    @media (min-width: 740px) {
+      .top-ticker {
+        position: sticky;
+        top: 0;
+      }
+    }
+    .top-ticker-line {
+      margin: 0;
+      padding: 0.5rem 0.8rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: #d8e7ff;
+      animation: tickerSlide 19s linear infinite;
+    }
+    .top-ticker-line strong {
+      color: #8be9ff;
+      margin-right: 1rem;
+    }
+    @keyframes tickerSlide {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    @keyframes beamPulse {
+      0% { opacity: 0; }
+      22% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 520px at 12% -8%, rgba(168, 85, 247, 0.2), transparent 60%),
+        radial-gradient(700px 440px at 88% 8%, rgba(34, 211, 238, 0.15), transparent 55%),
+        radial-gradient(520px 380px at 50% 105%, rgba(124, 58, 237, 0.14), transparent 50%),
+        linear-gradient(165deg, var(--paper) 0%, #080a13 45%, var(--cream) 100%);
+    }
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(169, 186, 230, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(169, 186, 230, 0.12) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 20%, transparent 75%);
+    }
+    .noise {
+      position: fixed;
+      inset: 0;
+      opacity: 0.07;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 18s ease-in-out infinite;
+    }
+    .orb.a { width: 280px; height: 280px; top: 12%; right: 8%; background: var(--accent-glow); opacity: 0.35; animation-delay: 0s; }
+    .orb.b { width: 200px; height: 200px; bottom: 20%; left: 5%; background: rgba(124, 58, 237, 0.35); opacity: 0.3; animation-delay: -7s; }
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-20px, 16px) scale(1.06); }
+    }
+
+    header.site {
+      position: relative;
+      z-index: 1;
+      min-height: min(92vh, 720px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: clamp(1.25rem, 4vw, 2rem) clamp(1.25rem, 5vw, 4rem) clamp(2.5rem, 6vw, 4rem);
+      border-bottom: 1px solid var(--hairline);
+    }
+    @media (min-width: 960px) {
+      header.site {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+        align-items: center;
+      }
+    }
+    .hero-copy { max-width: 36rem; align-self: center; }
+    .hero-art {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 1rem;
+      min-height: 280px;
+    }
+    .hero-viewer {
+      width: 100%;
+      max-width: 400px;
+      margin-inline: auto;
+    }
+    .hero-viewer-frame {
+      aspect-ratio: 1;
+      width: 100%;
+      background: #05070e;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      box-shadow:
+        0 28px 70px rgba(1, 3, 8, 0.6),
+        0 0 0 1px rgba(173, 191, 238, 0.14) inset,
+        0 0 38px rgba(124, 58, 237, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #bodenHeroViewer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #bodenHeroViewer > svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    .hero-viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .hero-viewer-controls label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 0.15rem;
+    }
+    .hero-viewer-controls input[type="text"] {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      width: 7.5rem;
+      padding: 0.45rem 0.55rem;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+    }
+    .hero-viewer-controls input[type="text"]:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 1px;
+    }
+    .hero-viewer-controls button {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.42rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-deep);
+      cursor: pointer;
+    }
+    .hero-viewer-controls button:hover {
+      background: #fff;
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .chaos-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+    }
+    .chaos-controls button {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #e9ddff;
+      background: rgba(37, 19, 64, 0.75);
+      padding: 0.35rem 0.55rem;
+      cursor: pointer;
+    }
+    .chaos-controls button:hover {
+      transform: translateY(-1px);
+      background: rgba(62, 26, 108, 0.85);
+    }
+    .hero-traits-wrap {
+      width: 100%;
+      max-width: 400px;
+      margin-inline: auto;
+    }
+    .hero-traits-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.35rem;
+      text-align: center;
+    }
+    .hero-traits {
+      max-height: 14rem;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      justify-content: center;
+      padding: 0.5rem 0.45rem;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: rgba(9, 13, 25, 0.8);
+      backdrop-filter: blur(10px);
+    }
+    .hero-trait-group {
+      width: 100%;
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      border-radius: 10px;
+      background: rgba(7, 10, 20, 0.62);
+      padding: 0.2rem 0.35rem 0.35rem;
+    }
+    .hero-trait-group summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      user-select: none;
+      padding: 0.2rem 0.15rem 0.3rem;
+    }
+    .hero-trait-group summary::-webkit-details-marker { display: none; }
+    .hero-trait-group-title {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #a9b7df;
+    }
+    .hero-trait-group-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.58rem;
+      color: #8ea6de;
+    }
+    .hero-trait-chevron {
+      width: 0.46rem;
+      height: 0.46rem;
+      border-right: 1.5px solid #8ea6de;
+      border-bottom: 1.5px solid #8ea6de;
+      transform: rotate(45deg);
+      transition: transform 160ms ease;
+      margin-top: -0.1rem;
+    }
+    .hero-trait-group[open] .hero-trait-chevron {
+      transform: rotate(225deg);
+      margin-top: 0.12rem;
+    }
+    .hero-trait-group-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      padding: 0.02rem 0.08rem 0.14rem;
+    }
+    .hero-trait-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      padding: 0.28rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(20, 25, 44, 0.92);
+      color: #e7ecff;
+      line-height: 1.2;
+    }
+    .hero-trait-chip.tone-success { border-color: rgba(13, 148, 136, 0.45); color: var(--teal); }
+    .hero-trait-chip.tone-warning { border-color: rgba(202, 138, 4, 0.55); color: var(--gold); }
+    .hero-trait-chip.tone-info { border-color: rgba(37, 99, 235, 0.45); color: var(--accent-deep); }
+    .hero-trait-chip.tone-neutral { border-color: rgba(98, 112, 138, 0.35); color: var(--slate); }
+    .briefing {
+      margin: 1rem 0 1.1rem;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 12px;
+      background: rgba(11, 14, 26, 0.7);
+      box-shadow: inset 0 0 0 1px rgba(184, 161, 255, 0.08);
+      padding: 0.75rem 0.85rem 0.8rem;
+    }
+    .briefing-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.45rem;
+    }
+    .briefing-kicker {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      color: #a9b7df;
+      text-transform: uppercase;
+    }
+    .briefing-status {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      color: #b5f4ff;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .briefing-text {
+      margin: 0;
+      color: #d5def8;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .eyebrow-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.5);
+      animation: pulseDot 2s ease-out infinite;
+    }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(13, 148, 136, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+    }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    header.site h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(3rem, 10vw, 5.25rem);
+      line-height: 1.02;
+      margin: 0 0 1rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(120deg, #f5f7ff 0%, #c9d4f4 45%, #b794f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    header.site .tagline {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 2.9vw, 1.65rem);
+      color: #d7e1ff;
+      max-width: 38ch;
+      margin: 0 0 1.5rem;
+      line-height: 1.45;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+    .chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--slate);
+    }
+    .disclaimer {
+      max-width: 44rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-left: 4px solid var(--violet);
+      padding: 0.65rem 0 0.65rem 1.1rem;
+      margin: 0 0 1.75rem;
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.18), transparent);
+      border-radius: 0 8px 8px 0;
+    }
+    nav.jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav.jumps a {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      color: #dcd2ff;
+      text-decoration: none;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      background: rgba(13, 17, 30, 0.8);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    nav.jumps a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(9, 11, 23, 0.65);
+      border-color: var(--accent);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 2rem) 5rem;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      padding: 1.1rem 1.15rem;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+    }
+    .stat-card .num {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      line-height: 1;
+    }
+    .stat-card .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px dashed rgba(167, 139, 250, 0.36);
+      background: rgba(10, 14, 27, 0.72);
+    }
+    .legend-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      width: 100%;
+      margin: 0;
+    }
+    @media (min-width: 640px) {
+      .legend-title { width: auto; margin-right: 0.5rem; }
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--slate);
+    }
+    .satire-lab {
+      margin: 0 0 2rem;
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      border-radius: 14px;
+      background: rgba(8, 11, 22, 0.78);
+      box-shadow: 0 14px 36px rgba(4, 7, 17, 0.58);
+      padding: 0.85rem 0.95rem;
+    }
+    .satire-lab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .satire-lab-title {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #b5c2e8;
+    }
+    .satire-lab-meter {
+      width: min(220px, 100%);
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(161, 179, 224, 0.4);
+      background: rgba(12, 18, 34, 0.9);
+      overflow: hidden;
+    }
+    .satire-lab-meter-fill {
+      height: 100%;
+      width: 42%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #a78bfa, #fb7185);
+      transition: width 250ms ease;
+    }
+    .satire-line {
+      margin: 0 0 0.7rem;
+      color: #d7e1ff;
+      font-size: 0.9rem;
+    }
+    .satire-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .satire-buttons button {
+      border-radius: 999px;
+      border: 1px solid rgba(167, 139, 250, 0.44);
+      padding: 0.4rem 0.62rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.61rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e8ddff;
+      background: rgba(40, 19, 71, 0.8);
+      cursor: pointer;
+    }
+    .satire-buttons button:hover {
+      transform: translateY(-1px);
+      background: rgba(64, 32, 109, 0.86);
+    }
+    .dmt-section {
+      margin: 0 0 2rem;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 16px;
+      background: rgba(8, 13, 25, 0.78);
+      box-shadow: 0 16px 36px rgba(2, 6, 17, 0.58);
+      padding: 1rem 1rem 0.9rem;
+    }
+    .dmt-section h2 {
+      margin: 0 0 0.5rem;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      color: #e9f4ff;
+    }
+    .dmt-kicker {
+      margin: 0 0 0.65rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #9dc7ff;
+    }
+    .dmt-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+    @media (min-width: 860px) {
+      .dmt-columns { grid-template-columns: 1fr 1fr; }
+    }
+    .dmt-card {
+      border: 1px solid rgba(151, 175, 228, 0.2);
+      border-radius: 12px;
+      background: rgba(9, 14, 28, 0.62);
+      padding: 0.65rem 0.75rem;
+    }
+    .dmt-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.02rem;
+      color: #dbe8ff;
+    }
+    .dmt-card p {
+      margin: 0 0 0.45rem;
+      color: #bfcce9;
+      font-size: 0.9rem;
+    }
+    .dmt-card ul {
+      margin: 0.35rem 0 0.2rem 1rem;
+      padding: 0;
+      color: #c8d6f4;
+      font-size: 0.88rem;
+    }
+    .dmt-card li { margin: 0.2rem 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.rare { background: var(--rose); box-shadow: 0 0 12px rgba(190, 18, 60, 0.45); }
+    .dot.uncommon { background: var(--gold); box-shadow: 0 0 12px rgba(202, 138, 4, 0.4); }
+    .dot.common { background: var(--teal); box-shadow: 0 0 12px rgba(13, 148, 136, 0.4); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 16px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+    .toolbar label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 0.4rem; font-weight: 500; }
+    .toolbar input[type="search"] {
+      font-family: "Outfit", sans-serif;
+      width: min(340px, 100%);
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      background: rgba(8, 11, 22, 0.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238695b8' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E") 0.85rem center no-repeat;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .toolbar input[type="search"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .toolbar .stat {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--slate);
+      padding: 0.5rem 0;
+    }
+
+    article.group {
+      margin-bottom: 3.25rem;
+      scroll-margin-top: 1.25rem;
+    }
+    .group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 1rem 1.5rem;
+      margin-bottom: 1.1rem;
+    }
+    .group-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--hairline);
+      background: linear-gradient(145deg, #141a30, #0c101f);
+      box-shadow: 0 8px 24px rgba(5, 6, 17, 0.62);
+    }
+    .group-icon svg { width: 28px; height: 28px; opacity: 0.9; }
+    article.group h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.65rem, 3vw, 2.1rem);
+      margin: 0;
+      color: #eef3ff;
+      flex: 1;
+      min-width: 200px;
+    }
+    article.group .group-sub {
+      width: 100%;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0.25rem 0 0;
+      padding-left: 0;
+    }
+    @media (min-width: 640px) {
+      article.group .group-sub { padding-left: calc(52px + 1rem); margin-top: -0.15rem; }
+    }
+    .table-shell {
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(9, 13, 24, 0.88);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 40px rgba(7, 10, 18, 0.06);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    thead {
+      background: linear-gradient(180deg, rgba(124, 58, 237, 0.22), rgba(124, 58, 237, 0.06));
+    }
+    th {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--slate);
+      text-align: left;
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+    td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr {
+      transition: background 0.15s;
+    }
+    tbody tr:hover td { background: rgba(37, 99, 235, 0.04); }
+    tbody tr.row-rare td:first-child { box-shadow: inset 3px 0 0 var(--rose); }
+    tbody tr.row-uncommon td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+    tbody tr.row-common td:first-child { box-shadow: inset 3px 0 0 var(--teal); }
+    .trait-name {
+      font-weight: 500;
+      color: var(--ink);
+    }
+    td code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+      display: block;
+    }
+    .pct {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pct.rare { color: var(--rose); }
+    .pct.uncommon { color: var(--gold); }
+    .pct.common { color: var(--teal); }
+
+    footer.site {
+      position: relative;
+      z-index: 1;
+      padding: 2.5rem clamp(1.25rem, 4vw, 2rem) 3.5rem;
+      border-top: 1px solid var(--hairline);
+      background: linear-gradient(180deg, rgba(8, 10, 20, 0.9), #090d19);
+      text-align: center;
+    }
+    footer.site .logo-foot {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 1rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      opacity: 0.85;
+    }
+    footer.site strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+    footer.site p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 720px) {
+      table { font-size: 0.82rem; }
+      th:nth-child(2), td:nth-child(2) { display: none; }
+      th:first-child { width: 68%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="orb a" aria-hidden="true"></div>
+  <div class="orb b" aria-hidden="true"></div>
+  <div class="top-ticker" aria-label="Ticker">
+    <p class="top-ticker-line"><strong>DMT-BODEN</strong> UFO signal stable · non-arbitrary protocol online · trait engine synchronized with Bitcoin block patterns · sector thirteen in session</p>
+  </div>
+
+  <header class="site">
+    <div class="hero-copy">
+      <div class="eyebrow-wrap">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <p class="eyebrow">Project Boden | UFO Briefing Deck</p>
+      </div>
+      <h1>Boden</h1>
+      <div class="badge-row" aria-hidden="true">
+        <span class="chip">Sector 13</span>
+        <span class="chip">Alien satire</span>
+        <span class="chip">UFO watchlist</span>
+        <span class="chip">Full trait codex</span>
+      </div>
+      <p class="tagline">
+        Emergency transmission from orbit: a UFO caucus replaced the old briefing room,
+        and Boden now handles diplomacy, meme control, and unexplained tractor-beam incidents.
+      </p>
+      <p class="disclaimer">
+        <strong>Parody and satire.</strong> Boden is a fictional character and collectible universe inspired by meme culture and science fiction, not an endorsement or depiction of any real person or office. Trait data is deterministic fiction for collectors.
+      </p>
+      <section class="briefing" aria-live="polite">
+        <div class="briefing-head">
+          <p class="briefing-kicker">Interstellar Press Briefing</p>
+          <p class="briefing-status" id="briefingStatus">Status: mildly chaotic</p>
+        </div>
+        <p class="briefing-text" id="briefingText">Initializing briefing... calibrating bipartisan wormhole.</p>
+      </section>
+      <nav class="jumps" aria-label="Section shortcuts">
+        <a href="#g0">0 · Foundation</a>
+        <a href="#g1">I · Signal and gaze</a>
+        <a href="#g2">II · Alloy and lineage</a>
+        <a href="#g3">III · Emblem and vow</a>
+        <a href="#g4">IV · Horizon and frequency</a>
+      </nav>
+    </div>
+    <div class="hero-art">
+      <div class="hero-viewer" role="region" aria-label="Live Boden alien viewer">
+        <div class="hero-viewer-frame">
+          <div id="bodenHeroViewer"></div>
+        </div>
+        <div class="hero-viewer-controls" aria-label="Hero alien preview controls">
+          <label for="bodenHeroBlock">Block</label>
+          <input id="bodenHeroBlock" type="text" inputmode="numeric" value="835532" autocomplete="off" />
+          <button type="button" data-hero-delta="-1000">−1000</button>
+          <button type="button" data-hero-delta="-100">−100</button>
+          <button type="button" data-hero-delta="-1">−1</button>
+          <button type="button" data-hero-delta="1">+1</button>
+          <button type="button" data-hero-delta="100">+100</button>
+          <button type="button" data-hero-delta="1000">+1000</button>
+        </div>
+        <div class="chaos-controls">
+          <button type="button" id="btnRandomBlock">Random block</button>
+          <button type="button" id="btnScandal">Generate scandal</button>
+          <button type="button" id="btnBeam">UFO tractor beam</button>
+        </div>
+        <div class="hero-traits-wrap">
+          <p class="hero-traits-label" id="bodenHeroTraitsLabel">Traits for this block</p>
+          <div class="hero-traits" id="bodenHeroTraits" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="dmt-section" id="dmt-protocol">
+      <p class="dmt-kicker">Digital Matter Theory Protocol</p>
+      <h2>Digital Matter Theory</h2>
+      <div class="dmt-columns">
+        <article class="dmt-card">
+          <h3>A new era of digital substance</h3>
+          <p>Digital Matter Theory (DMT) starts from a simple idea: data is not just storage, it is structure. If a system has durable patterns, those patterns can become the raw material for generating digital objects with provenance and meaning.</p>
+          <p>In this context, “digital substance” means an information-native material. It has no physical mass, but it behaves like a consistent medium you can inspect, transform, and build upon.</p>
+        </article>
+        <article class="dmt-card">
+          <h3>Applying DMT to Bitcoin</h3>
+          <p>Bitcoin provides a public, decentralized history of block and transaction data. DMT treats those on-chain patterns as non-arbitrary inputs for creation. Even one qualifying data point in the generation process can anchor an asset to objective chain history.</p>
+          <ul>
+            <li>Ordinals: index-based sat identity and artifact inscription.</li>
+            <li>Rare sats: positional rarity as discoverable signal.</li>
+            <li>Bitmap theory: block districts and parcelized digital land.</li>
+          </ul>
+        </article>
+        <article class="dmt-card">
+          <h3>Why non-arbitrary creation matters</h3>
+          <ul>
+            <li><strong>Authenticity:</strong> chain-derived inputs strengthen provenance.</li>
+            <li><strong>Novelty:</strong> outputs inherit historical uniqueness from data.</li>
+            <li><strong>Efficiency:</strong> fewer arbitrary knobs, more repeatable generation.</li>
+            <li><strong>Reduced subjectivity:</strong> objective inputs diversify outcomes.</li>
+          </ul>
+        </article>
+        <article class="dmt-card">
+          <h3>Protocol motivation</h3>
+          <p>This draft frames a practical methodology: identify and register discoverable Bitcoin data patterns, then use those registered references as generation IDs for non-arbitrary token parameters.</p>
+          <p>The goal is not to limit creativity — it is to give creators a reliable substrate for digital archaeology and composable design.</p>
+        </article>
+      </div>
+    </section>
+    <section id="panel-traits">
+    <div class="stats-strip" aria-hidden="true">
+      <div class="stat-card">
+        <div class="num" id="statFoundation">—</div>
+        <div class="lbl">Foundation rules</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">1000</div>
+        <div class="lbl">DNA family traits</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">5</div>
+        <div class="lbl">Chambers</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statCodexTotal">—</div>
+        <div class="lbl">Codex rows</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <p class="legend-title">Rarity key</p>
+      <span class="legend-item"><span class="dot rare"></span> Rare (lowest %)</span>
+      <span class="legend-item"><span class="dot uncommon"></span> Uncommon</span>
+      <span class="legend-item"><span class="dot common"></span> Common (higher %)</span>
+    </div>
+    <section class="satire-lab" aria-live="polite">
+      <div class="satire-lab-head">
+        <p class="satire-lab-title">Spin Room Simulator</p>
+        <div class="satire-lab-meter" title="Scandal pressure meter">
+          <div class="satire-lab-meter-fill" id="satireMeterFill"></div>
+        </div>
+      </div>
+      <p class="satire-line" id="satireLine">Opening statement pending: legal has requested snacks before the truth.</p>
+      <div class="satire-buttons">
+        <button type="button" id="btnSpinNarrative">Spin narrative</button>
+        <button type="button" id="btnPassDecree">Pass decree</button>
+        <button type="button" id="btnPanicPoll">Panic poll</button>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div>
+        <label for="q">Filter codex</label>
+        <input id="q" type="search" placeholder="Search trait or formula" autocomplete="off" />
+      </div>
+      <p class="stat" id="count">Loading codex…</p>
+    </div>
+    <div id="chambers"></div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="logo-foot" aria-hidden="true"></div>
+    <strong>Boden</strong>
+    <p>Not minted on any chain you can subpoena. Built for calm browsers and loud group chats.</p>
+  </footer>
+
+  <script src="./boden-viewer-exact.js"></script>
+  <script>
+    (function () {
+      var mount = document.getElementById("bodenHeroViewer");
+      var input = document.getElementById("bodenHeroBlock");
+      var frame = document.querySelector(".hero-viewer-frame");
+      var briefingText = document.getElementById("briefingText");
+      var briefingStatus = document.getElementById("briefingStatus");
+      var btnRandomBlock = document.getElementById("btnRandomBlock");
+      var btnScandal = document.getElementById("btnScandal");
+      var btnBeam = document.getElementById("btnBeam");
+      var btnSpinNarrative = document.getElementById("btnSpinNarrative");
+      var btnPassDecree = document.getElementById("btnPassDecree");
+      var btnPanicPoll = document.getElementById("btnPanicPoll");
+      var satireLine = document.getElementById("satireLine");
+      var satireMeterFill = document.getElementById("satireMeterFill");
+      var scandalNouns = ["teleprompter", "wormhole", "ethics committee", "laser pointer", "galactic pollster", "tax nebula", "tractor beam", "flying saucer", "UFO hearing", "orbital intern"];
+      var scandalVerbs = ["misfiled", "accidentally merged", "privatized", "overclocked", "flooded", "rebranded", "teleported", "miscalibrated", "beamed", "cross-posted"];
+      var scandalObjects = ["three moons", "a meme caucus", "the codex footer", "all campaign slogans", "the quantum hairline", "the peace treaty PDF", "the alien snack budget", "the sky parking permit", "all emergency sirens", "the ceremonial crop circles"];
+      var briefingLead = [
+        "Orbital press office",
+        "Night-shift saucer desk",
+        "Leaked hangar transcript",
+        "Subcommittee for unidentified optimism",
+        "The deputy for unexplained lights",
+        "Aide from the anti-gravity podium",
+        "Interstellar ethics hotline",
+        "Coalition for awkward first contact",
+        "Boden's legal UFO wrangler",
+        "Independent witness with glowstick credentials"
+      ];
+      var briefingAction = [
+        "confirms the anomaly was procedural",
+        "denies any strategic abduction",
+        "frames the incident as proactive transparency",
+        "insists this was a scheduled cosmic drill",
+        "declares the chaos fiscally responsible",
+        "says the tractor beam was bipartisan",
+        "calls it a confidence-building flyby",
+        "labels the panic a pilot program",
+        "blames mercury, memes, and moonlight",
+        "requests everyone lower expectations immediately"
+      ];
+      var briefingEnd = [
+        "and requests calm breathing near all saucers.",
+        "while legal reviews the glow footprint.",
+        "pending translation from diplomatic dolphins.",
+        "before the next mystery siren goes off.",
+        "with no further questions, obviously.",
+        "and asks the public to clap responsibly.",
+        "until the beam cools down.",
+        "as approved by the committee on vibes.",
+        "while interns hide the evidence board.",
+        "because accountability is currently in orbit."
+      ];
+      var spinFragmentsA = [
+        "Sources close to Boden",
+        "A spokesperson in anti-gravity loafers",
+        "Unnamed officials from saucer row",
+        "The committee on vibes",
+        "A leaked hallway memo",
+        "Three interns and a polygraph drone",
+        "A retired UFO valet",
+        "Observers from moon district nine",
+        "The emergency glitter task force",
+        "The press corps group chat"
+      ];
+      var spinFragmentsB = [
+        "confirm the chaos was strategic",
+        "deny the wormhole was avoidable",
+        "insist the lasers were ceremonial",
+        "claim this was always phase two",
+        "blame retrograde polling conditions",
+        "say the saucer parking was legal",
+        "describe the panic as audience engagement",
+        "reclassify confusion as policy momentum",
+        "call the optics 'ambitiously mysterious'",
+        "filed a motion to postpone reality"
+      ];
+      var spinFragmentsC = [
+        "and ask everyone to remain confidently confused.",
+        "while requesting immediate applause.",
+        "with a straight face and three backup plans.",
+        "pending translation from bureaucratic dolphin.",
+        "because transparency is currently in maintenance.",
+        "until the mothership issues a rebuttal.",
+        "after a respectful 20-second dramatic pause.",
+        "and then blamed the microphone.",
+        "while the UFO idles illegally overhead.",
+        "in a tone described as 'heroically vague'."
+      ];
+      function buildCombinations(aList, bList, cList, cap) {
+        var out = [];
+        for (var i = 0; i < aList.length; i++) {
+          for (var j = 0; j < bList.length; j++) {
+            for (var k = 0; k < cList.length; k++) {
+              out.push(aList[i] + " " + bList[j] + " " + cList[k]);
+              if (out.length >= cap) return out;
+            }
+          }
+        }
+        return out;
+      }
+      var pressBriefingCombos = buildCombinations(briefingLead, briefingAction, briefingEnd, 1000);
+      var spinRoomCombos = buildCombinations(spinFragmentsA, spinFragmentsB, spinFragmentsC, 1000);
+      var decreeLead = [
+        "Decree",
+        "Executive saucer order",
+        "Emergency orbital memorandum",
+        "Midnight committee decree",
+        "Temporary moon ordinance",
+        "Galactic hallway ruling",
+        "Cabinet wormhole addendum",
+        "UFO compliance bulletin",
+        "Crisis binder update",
+        "Interim cosmic bylaw"
+      ];
+      var decreeAction = [
+        "requires all debates to include jazz hands",
+        "permits dramatic pauses before every answer",
+        "reclassifies panic as civic cardio",
+        "mandates one verified fact per speech",
+        "subsidizes emergency glowsticks",
+        "moves all hearings to low-gravity Fridays",
+        "declares memes an official policy tool",
+        "allocates snacks to diplomatic incidents",
+        "bans boring answers after midnight",
+        "authorizes tasteful tractor-beam usage"
+      ];
+      var decreeEnd = [
+        "effective immediately.",
+        "pending judicial teleportation.",
+        "unless contradicted by moon weather.",
+        "subject to vibes committee review.",
+        "with full ceremonial confusion.",
+        "until further dramatic notice.",
+        "as archived in the glitter ledger.",
+        "under section 404: mysterious lighting.",
+        "for the next seven orbital days.",
+        "unless legal finds the missing stapler."
+      ];
+      var pollLead = [
+        "Flash poll",
+        "Emergency poll",
+        "Late-night poll",
+        "Orbital focus group",
+        "Intercept poll from saucer row",
+        "Interplanetary call-in poll",
+        "Moon district pulse check",
+        "Backchannel sentiment poll",
+        "Crisis approval index",
+        "Meme-adjusted polling panel"
+      ];
+      var pollAction = [
+        "shows support surging among confused optimists",
+        "reports neutral voters requesting subtitles",
+        "finds undecideds applauding politely",
+        "indicates panic has become oddly bipartisan",
+        "reveals strong backing for dramatic entrances",
+        "suggests voters prefer lasers over spreadsheets",
+        "confirms broad trust in suspiciously glowing charts",
+        "shows turnout highest near snack tables",
+        "finds approval tied directly to soundtrack quality",
+        "flags concern about excessive confidence"
+      ];
+      var pollEnd = [
+        "margin of error: one moonbeam.",
+        "methodology: vibes plus arithmetic.",
+        "analysts call it 'statistically theatrical.'",
+        "full report after the ad break.",
+        "confidence interval remains emotionally complex.",
+        "results weighted by meme literacy.",
+        "all numbers subject to retroactive clarity.",
+        "panelists requested hazard pay.",
+        "sample excludes obvious robots.",
+        "trendline points directly to chaos."
+      ];
+      var decreeCombos = buildCombinations(decreeLead, decreeAction, decreeEnd, 1000);
+      var pollCombos = buildCombinations(pollLead, pollAction, pollEnd, 1000);
+      var lastPressIdx = -1;
+      var lastSpinIdx = -1;
+      var lastDecreeIdx = -1;
+      var lastPollIdx = -1;
+      var friendlyStatuses = [
+        "Status: mildly chaotic",
+        "Status: bipartisan turbulence",
+        "Status: smiling through anomalies",
+        "Status: procedural moonwalk",
+        "Status: orbiting the agenda",
+      ];
+      function setBriefing(message) {
+        if (briefingText) briefingText.textContent = message;
+        if (briefingStatus) {
+          var idx = Math.floor(Math.random() * friendlyStatuses.length);
+          briefingStatus.textContent = friendlyStatuses[idx];
+        }
+      }
+      function setSatireLine(message) {
+        if (satireLine) satireLine.textContent = message;
+      }
+      function setSatireMeter(pct) {
+        if (!satireMeterFill) return;
+        var clamped = Math.max(6, Math.min(100, pct));
+        satireMeterFill.style.width = clamped + "%";
+      }
+      function pickNextIndex(length, lastIdxRef) {
+        if (length <= 1) return 0;
+        var idx = Math.floor(Math.random() * length);
+        if (idx === lastIdxRef.value) {
+          idx = (idx + 1 + Math.floor(Math.random() * (length - 1))) % length;
+        }
+        lastIdxRef.value = idx;
+        return idx;
+      }
+      function heroScale() {
+        if (!frame) return 0.88;
+        var w = frame.clientWidth;
+        var h = frame.clientHeight;
+        if (!w || !h) return 0.88;
+        return Math.min(w, h) / 425;
+      }
+      function escapeTraitHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function classifyTrait(name) {
+        if (name.indexOf("Hex ") === 0 || name.indexOf("Bin ") === 0 || name.indexOf("encoding") >= 0 || name.indexOf("suffix") >= 0) return "Encodings";
+        var foundationSet = {
+          "Whole": 1, "Integer": 1, "Rational": 1, "Real": 1, "Computable": 1,
+          "Prime": 1, "Composite": 1, "Twin Prime": 1, "Mersenne Prime": 1, "Safe Prime": 1, "Sophie Germain": 1,
+          "Perfect": 1, "Abundant": 1, "Deficient": 1, "Digit-Coprime": 1
+        };
+        if (foundationSet[name]) return "Core Math";
+        var seqSet = {
+          "Fibonacci": 1, "Lucas": 1, "Triangular": 1, "Square": 1, "Cube": 1, "Catalan": 1, "Bell": 1, "Pell": 1,
+          "Palindromic": 1, "Harshad": 1, "Happy": 1, "Narcissistic": 1, "Automorphic": 1, "Kaprekar": 1, "Smith": 1, "Lucky": 1,
+          "Perfect Power": 1, "Powerful": 1, "Smooth-7": 1, "Rough-11": 1, "Pronic": 1, "Fermat": 1, "Cullen": 1, "Woodall": 1, "Quadratic Residue (mod 97)": 1
+        };
+        if (seqSet[name]) return "Sequences & Structure";
+        return "Crypto Families";
+      }
+      function renderGroupedTraits(traits) {
+        var grouped = { "Core Math": [], "Sequences & Structure": [], "Crypto Families": [], "Encodings": [] };
+        traits.forEach(function (t) {
+          grouped[classifyTrait(t.name)].push(t);
+        });
+        var order = ["Core Math", "Sequences & Structure", "Crypto Families", "Encodings"];
+        return order
+          .filter(function (k) { return grouped[k].length > 0; })
+          .map(function (k, idx) {
+            var openAttr = idx === 0 ? " open" : "";
+            return (
+              '<details class="hero-trait-group"' + openAttr + ">" +
+              "<summary>" +
+              '<p class="hero-trait-group-title">' + escapeTraitHtml(k) + "</p>" +
+              '<span class="hero-trait-group-meta"><span>' + grouped[k].length + " traits</span><span class=\"hero-trait-chevron\"></span></span>" +
+              "</summary>" +
+              '<div class="hero-trait-group-list">' +
+              grouped[k].map(function (t) {
+                var tone = t.tone && ["neutral", "info", "warning", "success"].indexOf(t.tone) >= 0 ? t.tone : "neutral";
+                return '<span class="hero-trait-chip tone-' + tone + '">' + escapeTraitHtml(t.name) + "</span>";
+              }).join("") +
+              "</div></details>"
+            );
+          })
+          .join("");
+      }
+      function renderHeroTraits(bn) {
+        var el = document.getElementById("bodenHeroTraits");
+        var lbl = document.getElementById("bodenHeroTraitsLabel");
+        if (!el) return;
+        if (
+          typeof globalThis.BodenCollectTraits !== "function" ||
+          typeof globalThis.BodenDeriveFamilies !== "function"
+        ) {
+          el.innerHTML = "";
+          return;
+        }
+        var num = parseInt(bn, 10) || 0;
+        var merged = globalThis.BodenCollectTraits(num).concat(globalThis.BodenDeriveFamilies(num));
+        var seen = {};
+        merged = merged.filter(function (t) {
+          if (seen[t.name]) return false;
+          seen[t.name] = true;
+          return true;
+        });
+        merged.sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        if (lbl) lbl.textContent = merged.length + " traits grouped · block " + bn;
+        el.innerHTML = renderGroupedTraits(merged);
+      }
+      function renderHeroViewer() {
+        if (!mount || typeof globalThis.BodenGenerate !== "function") {
+          if (mount) {
+            mount.innerHTML =
+              '<p style="font-family:JetBrains Mono,monospace;font-size:12px;color:#94a3b8;padding:16px;text-align:center">Load boden-viewer-exact.js next to this page.</p>';
+          }
+          return;
+        }
+        var bn = String(input ? input.value : "0").replace(/[^\d]/g, "") || "0";
+        mount.innerHTML = globalThis.BodenGenerate(bn, heroScale());
+        renderHeroTraits(bn);
+        var pressIdx = pickNextIndex(pressBriefingCombos.length, { value: lastPressIdx });
+        lastPressIdx = pressIdx;
+        setBriefing("Block " + bn + ": " + pressBriefingCombos[pressIdx]);
+      }
+      function bindHeroControls() {
+        if (!input) return;
+        input.addEventListener("input", function () {
+          var c = input.value.replace(/[^\d]/g, "");
+          input.value = c;
+          renderHeroViewer();
+        });
+        document.querySelectorAll("[data-hero-delta]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var d = parseInt(btn.getAttribute("data-hero-delta"), 10) || 0;
+            var cur = parseInt(input.value || "0", 10) || 0;
+            var next = Math.max(0, cur + d);
+            input.value = String(next);
+            renderHeroViewer();
+          });
+        });
+        if (frame && typeof ResizeObserver !== "undefined") {
+          var ro = new ResizeObserver(function () {
+            renderHeroViewer();
+          });
+          ro.observe(frame);
+        }
+        if (btnRandomBlock) {
+          btnRandomBlock.addEventListener("click", function () {
+            var random = Math.floor(Math.random() * 9999999);
+            input.value = String(random);
+            renderHeroViewer();
+          });
+        }
+        if (btnScandal) {
+          btnScandal.addEventListener("click", function () {
+            var a = scandalNouns[Math.floor(Math.random() * scandalNouns.length)];
+            var b = scandalVerbs[Math.floor(Math.random() * scandalVerbs.length)];
+            var c = scandalObjects[Math.floor(Math.random() * scandalObjects.length)];
+            var pressIdx = pickNextIndex(pressBriefingCombos.length, { value: lastPressIdx });
+            lastPressIdx = pressIdx;
+            var press = pressBriefingCombos[pressIdx];
+            setBriefing("Breaking: the " + a + " " + b + " " + c + ". " + press);
+          });
+        }
+        if (btnBeam) {
+          btnBeam.addEventListener("click", function () {
+            document.body.classList.add("beam-active");
+            setBriefing("UFO tractor beam deployed. Approval rating among aliens: suspiciously high.");
+            setTimeout(function () {
+              document.body.classList.remove("beam-active");
+            }, 1200);
+          });
+        }
+        if (btnSpinNarrative) {
+          btnSpinNarrative.addEventListener("click", function () {
+            var spinIdx = pickNextIndex(spinRoomCombos.length, { value: lastSpinIdx });
+            lastSpinIdx = spinIdx;
+            var msg = spinRoomCombos[spinIdx];
+            setSatireLine(msg);
+            setSatireMeter(35 + Math.floor(Math.random() * 45));
+          });
+        }
+        if (btnPassDecree) {
+          btnPassDecree.addEventListener("click", function () {
+            var decreeIdx = pickNextIndex(decreeCombos.length, { value: lastDecreeIdx });
+            lastDecreeIdx = decreeIdx;
+            setSatireLine(decreeCombos[decreeIdx]);
+            setSatireMeter(12 + Math.floor(Math.random() * 26));
+          });
+        }
+        if (btnPanicPoll) {
+          btnPanicPoll.addEventListener("click", function () {
+            var pollIdx = pickNextIndex(pollCombos.length, { value: lastPollIdx });
+            lastPollIdx = pollIdx;
+            setSatireLine(pollCombos[pollIdx]);
+            setSatireMeter(58 + Math.floor(Math.random() * 38));
+          });
+        }
+        window.addEventListener("resize", renderHeroViewer);
+      }
+      bindHeroControls();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(renderHeroViewer);
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var mathCat = Array.isArray(globalThis.BodenMathTraitCatalog) ? globalThis.BodenMathTraitCatalog : [];
+      var familyNames = Array.isArray(globalThis.BodenFamilyTraitNames) ? globalThis.BodenFamilyTraitNames : [];
+
+      var statFoundation = document.getElementById("statFoundation");
+      var statCodexTotal = document.getElementById("statCodexTotal");
+      if (statFoundation) statFoundation.textContent = String(mathCat.length);
+      if (statCodexTotal) statCodexTotal.textContent = String(mathCat.length + familyNames.length);
+
+      var foundationRows = mathCat.map(function (entry) {
+        return { name: entry.name, formula: entry.rule, rarity: null };
+      });
+
+      var dnaRows = familyNames.map(function (name, idx) {
+        var mod = 5 + (idx % 23);
+        var formula =
+          "F" +
+          (idx + 1) +
+          ": ((H(seed:A:" +
+          idx +
+          ") % " +
+          mod +
+          ") + ((H(seed:B:" +
+          idx +
+          ") + (n % " +
+          ((idx % 11) + 2) +
+          ")) % " +
+          mod +
+          ") + ((digitSum % " +
+          ((idx % 9) + 2) +
+          ") + (digitRoot * " +
+          ((idx % 5) + 1) +
+          "))) % " +
+          mod +
+          " == (((" +
+          idx +
+          "*7) + digitRoot + (digitSum % " +
+          mod +
+          ")) % " +
+          mod +
+          ")";
+        var rarity = 100 / mod;
+        return { name: name, formula: formula, rarity: rarity };
+      });
+
+      var chambers = [
+        {
+          id: "g0",
+          title: "Chamber 0: Foundation",
+          subtitle: "",
+          icon: "foundation",
+          slice: foundationRows,
+          sort: "name",
+        },
+        {
+          id: "g1",
+          title: "Chamber I: Signal and gaze",
+          subtitle: "Press-conference eyes, campaign glare, and expressions audited by orbital interns.",
+          icon: "eye",
+          slice: dnaRows.slice(0, 250),
+          sort: "rarity",
+        },
+        {
+          id: "g2",
+          title: "Chamber II: Alloy and lineage",
+          subtitle: "Armor plating, handshake hydraulics, and inherited bureaucratic mysticism.",
+          icon: "shield",
+          slice: dnaRows.slice(250, 500),
+          sort: "rarity",
+        },
+        {
+          id: "g3",
+          title: "Chamber III: Emblem and vow",
+          subtitle: "Campaign relics, ceremonial chains, and oaths signed in glitter and panic.",
+          icon: "seal",
+          slice: dnaRows.slice(500, 750),
+          sort: "rarity",
+        },
+        {
+          id: "g4",
+          title: "Chamber IV: Horizon and frequency",
+          subtitle: "Sky-law, cosmic static, and election night that never quite ends.",
+          icon: "sky",
+          slice: dnaRows.slice(750, 1000),
+          sort: "rarity",
+        },
+      ];
+
+      var icons = {
+        foundation:
+          '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#0f172a" stroke-width="1.75"><path d="M4 19h16M7 16l3-12 3 8 3-5 3 9"/><path d="M5 16h14"/></svg>',
+        eye: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#2563eb" stroke-width="1.75"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+        shield:
+          '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#7c3aed" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        seal:
+          '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#ca8a04" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>',
+        sky:
+          '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#0d9488" stroke-width="1.75"><path d="M12 3v2M12 19v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M3 12h2M19 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>',
+      };
+
+      function rarityClass(pct) {
+        if (pct <= 5.5) return "rare";
+        if (pct <= 8) return "uncommon";
+        return "common";
+      }
+
+      function sortRows(rows, mode) {
+        if (mode === "name") {
+          return rows.slice().sort(function (a, b) {
+            return a.name.localeCompare(b.name);
+          });
+        }
+        return rows.slice().sort(function (a, b) {
+          return a.rarity - b.rarity || a.name.localeCompare(b.name);
+        });
+      }
+
+      function renderTableRows(rows) {
+        return rows
+          .map(function (r) {
+            var hasRarity = r.rarity != null && typeof r.rarity === "number";
+            var cls = hasRarity ? rarityClass(r.rarity) : "common";
+            var rowCls = "row-" + cls;
+            var pct = hasRarity ? r.rarity.toFixed(2) + "%" : "—";
+            return (
+              "<tr class=\"" +
+              rowCls +
+              "\"><td class=\"trait-name\">" +
+              escapeHtml(r.name) +
+              "</td><td><code>" +
+              escapeHtml(r.formula) +
+              "</code></td><td class=\"pct " +
+              cls +
+              "\">" +
+              pct +
+              "</td></tr>"
+            );
+          })
+          .join("");
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      var root = document.getElementById("chambers");
+      var countEl = document.getElementById("count");
+      var qInput = document.getElementById("q");
+
+      function build(state) {
+        var q = (state || "").trim().toLowerCase();
+        var shown = 0;
+        var html = "";
+        for (var c = 0; c < chambers.length; c++) {
+          var ch = chambers[c];
+          var filtered = ch.slice.filter(function (r) {
+            return !q || r.name.toLowerCase().indexOf(q) !== -1 || r.formula.toLowerCase().indexOf(q) !== -1;
+          });
+          if (!filtered.length) continue;
+          shown += filtered.length;
+          var sorted = sortRows(filtered, ch.sort || "rarity");
+          var ico = icons[ch.icon] || icons.eye;
+          var sortNote = "";
+          html +=
+            '<article class="group" id="' +
+            ch.id +
+            '">' +
+            '<div class="group-head">' +
+            '<div class="group-icon">' +
+            ico +
+            "</div>" +
+            "<div><h2>" +
+            escapeHtml(ch.title) +
+            "</h2>" +
+            '<p class="group-sub">' +
+            escapeHtml(ch.subtitle || "") +
+            sortNote +
+            "</p></div></div>" +
+            '<div class="table-shell"><table><thead><tr>' +
+            "<th>Trait</th><th>Rule / DNA formula</th><th>Rarity</th>" +
+            "</tr></thead><tbody>" +
+            renderTableRows(sorted) +
+            "</tbody></table></div></article>";
+        }
+        root.innerHTML =
+          html ||
+          '<p class="group-sub">No traits match that filter. Ensure boden-viewer-exact.js is loaded.</p>';
+        countEl.textContent = shown + " codex rows shown · 5 chambers";
+      }
+
+      qInput.addEventListener("input", function () {
+        build(qInput.value);
+      });
+      build("");
+    })();
+  </script>
+</body>
+</html>
